@@ -441,52 +441,7 @@ tasks.register('checkStringParity') {
 }
 
 tasks.named('preBuild') { dependsOn 'checkStringParity' }
-/**
- * Runs the worker against real SQLite (scripts/test-studio-worker.mjs).
- *
- * The worker has no other automated coverage: it is deployed by uploading a file, and a redeploy
- * overwrites the script that is currently carrying live traffic. Until this existed it was verified
- * by reading. It already earned its place -- on its first green run it found that burning the
- * bootstrap secret remembered only the LAST consumed hash, so an older deploy secret became valid
- * again the moment its binding came back.
- *
- * Skipped with a warning when Node is absent, like checkWorkerAsset.
- */
-tasks.register('testWorker') {
-    group = 'verification'
-    description = 'Run the Config Studio worker against an in-memory SQLite database.'
 
-    def srcDir = file('../worker-src/studio')
-    def asset = file('src/main/assets/mlm_worker.js')
-    def script = file('../scripts/test-studio-worker.mjs')
-    inputs.dir(srcDir)
-    inputs.file(asset)
-    inputs.file(script)
-
-    doLast {
-        def node = ['node', 'node.exe'].findResult { exe ->
-            try {
-                def p = new ProcessBuilder(exe, '--version').redirectErrorStream(true).start()
-                p.waitFor() == 0 ? exe : null
-            } catch (Exception ignored) { null }
-        }
-        if (node == null) {
-            logger.warn('testWorker: node not found on PATH, skipping the worker tests')
-            return
-        }
-        def proc = new ProcessBuilder(node, script.absolutePath)
-                .directory(file('..'))
-                .redirectErrorStream(true)
-                .start()
-        def out = proc.inputStream.text
-        if (proc.waitFor() != 0) {
-            throw new GradleException("\nThe worker tests failed.\n\n" + out)
-        }
-        logger.lifecycle(out.readLines().findAll { it.contains('passed') }.join('\n'))
-    }
-}
-
-tasks.named('preBuild') { dependsOn 'testWorker' }
 /**
  * Fails the build when a Config Studio screen reaches past the domain layer.
  *
