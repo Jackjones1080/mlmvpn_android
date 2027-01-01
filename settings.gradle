@@ -20,6 +20,4 @@ dependencyResolutionManagement {
 }
 
 include ':app'
-include ':mlmchat-core'
-project(':mlmchat-core').projectDir = file(new File(rootDir, 'mlm-chat/android/core').isDirectory() ? 'mlm-chat/android/core' : '../mlm-chat/android/core')
 rootProject.name = "FreeRoute-VPN"
