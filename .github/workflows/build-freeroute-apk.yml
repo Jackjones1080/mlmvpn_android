@@ -25,17 +25,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
       - name: Install Android SDK packages
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;35.0.0"
 
       - name: Build universal debug APK
         run: |
-          chmod +x ./gradlew
-          ./gradlew :app:assembleDebug -PmlmQuick --no-daemon
+          gradle --version
+          gradle :app:assembleDebug -PmlmQuick --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
